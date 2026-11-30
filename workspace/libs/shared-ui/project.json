@@ -1,0 +1,15 @@
+{
+  "name": "shared-ui",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "workspace/libs/shared-ui/src",
+  "projectType": "library",
+  "tags": [
+    "scope:shared"
+  ],
+  "implicitDependencies": [],
+  "targets": {
+    "test": {
+      "command": "echo \"running shared-ui tests\""
+    }
+  }
+}

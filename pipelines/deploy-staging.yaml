@@ -1,0 +1,57 @@
+# Runs in the shared-staging project after every merge to main.
+# Deploys to staging, then tells only the affected teams to test.
+substitutions:
+  _TOPIC: staging-events
+  _STATE_BUCKET: acme-shared-staging-deploy-state
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
+steps:
+  - id: install
+    name: node:22
+    entrypoint: npm
+    args: ["ci"]
+
+  - id: deploy
+    name: node:22
+    entrypoint: bash
+    args: ["-c", "echo 'deploy affected apps to staging (out of scope for this repo)'"]
+
+  - id: last-deployed-sha
+    name: gcr.io/cloud-builders/gsutil
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        gsutil cat gs://${_STATE_BUCKET}/last-staging-sha > /workspace/base.txt \
+          || git rev-list --max-parents=0 HEAD > /workspace/base.txt
+
+  - id: affected-events
+    name: node:22
+    entrypoint: bash
+    env: ["NX_DAEMON=false", "NX_NO_CLOUD=true"]
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        npx nx show projects --affected --base="$$(cat /workspace/base.txt)" --head="${COMMIT_SHA}" --json > /workspace/affected.json
+        npx nx graph --file=/workspace/graph.json
+        npx tsx scripts/affected-events.ts --affected /workspace/affected.json --graph /workspace/graph.json --sha "${COMMIT_SHA}" > /workspace/events.ndjson
+        cat /workspace/events.ndjson
+
+  - id: publish
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        while IFS= read -r event; do
+          [ -z "$$event" ] && continue
+          gcloud pubsub topics publish "${_TOPIC}" --project="${PROJECT_ID}" --message="$$event"
+        done < /workspace/events.ndjson
+
+  - id: remember-deployed-sha
+    name: gcr.io/cloud-builders/gsutil
+    entrypoint: bash
+    args: ["-c", "echo -n '${COMMIT_SHA}' | gsutil cp - gs://${_STATE_BUCKET}/last-staging-sha"]

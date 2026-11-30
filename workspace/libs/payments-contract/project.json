@@ -1,0 +1,16 @@
+{
+  "name": "payments-contract",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "workspace/libs/payments-contract/src",
+  "projectType": "library",
+  "tags": [
+    "scope:shared",
+    "type:contract"
+  ],
+  "implicitDependencies": [],
+  "targets": {
+    "test": {
+      "command": "echo \"running payments-contract tests\""
+    }
+  }
+}

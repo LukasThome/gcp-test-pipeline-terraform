@@ -1,0 +1,17 @@
+{
+  "name": "payments",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "workspace/apps/payments/src",
+  "projectType": "application",
+  "tags": [
+    "team:payments"
+  ],
+  "implicitDependencies": [
+    "payments-contract"
+  ],
+  "targets": {
+    "test": {
+      "command": "echo \"running payments tests\""
+    }
+  }
+}

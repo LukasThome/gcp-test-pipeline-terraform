@@ -1,0 +1,28 @@
+# Runs in the teams-ci project, started by a team's Pub/Sub trigger.
+# _TEAM, _EVENT_TYPE, _PROJECT, _SHA and _OWNER_TEAM come from
+# modules/team-trigger (tests/pipelines.test.ts keeps both in sync).
+options:
+  logging: CLOUD_LOGGING_ONLY
+steps:
+  - id: install
+    name: node:22
+    entrypoint: npm
+    args: ["ci"]
+
+  - id: tests
+    name: node:22
+    entrypoint: bash
+    env: ["NX_DAEMON=false", "NX_NO_CLOUD=true"]
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        echo "team=${_OWNER_TEAM} event=${_EVENT_TYPE} project=${_PROJECT} sha=${_SHA} (from ${_TEAM})"
+        case "${_EVENT_TYPE}" in
+          NIGHTLY_REGRESSION)
+            npx nx run-many -t test --projects="tag:team:${_OWNER_TEAM}" ;;
+          DEPLOY_COMPLETED|CONTRACT_CHANGED)
+            npx nx run "${_PROJECT}:test" ;;
+          *)
+            echo "Unknown event type ${_EVENT_TYPE}" >&2; exit 1 ;;
+        esac

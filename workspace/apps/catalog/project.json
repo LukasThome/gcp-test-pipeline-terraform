@@ -1,0 +1,17 @@
+{
+  "name": "catalog",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "workspace/apps/catalog/src",
+  "projectType": "application",
+  "tags": [
+    "team:catalog"
+  ],
+  "implicitDependencies": [
+    "shared-ui"
+  ],
+  "targets": {
+    "test": {
+      "command": "echo \"running catalog tests\""
+    }
+  }
+}

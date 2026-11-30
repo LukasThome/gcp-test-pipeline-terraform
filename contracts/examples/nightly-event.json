@@ -1,0 +1,8 @@
+{
+  "event_type": "NIGHTLY_REGRESSION",
+  "team": "all",
+  "project": "*",
+  "sha": "HEAD",
+  "env": "staging",
+  "published_at": "scheduled"
+}

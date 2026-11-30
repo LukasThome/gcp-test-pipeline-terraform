@@ -1,0 +1,32 @@
+{
+  "type": "record",
+  "name": "StagingEvent",
+  "namespace": "dev.lukasthome.testpipeline",
+  "doc": "Event published to the shared staging topic. Team triggers route on event_type and team.",
+  "fields": [
+    {
+      "name": "event_type",
+      "type": {
+        "type": "enum",
+        "name": "EventType",
+        "symbols": ["DEPLOY_COMPLETED", "NIGHTLY_REGRESSION", "CONTRACT_CHANGED"]
+      }
+    },
+    {
+      "name": "team",
+      "type": "string",
+      "doc": "Owning team of the affected project, or \"all\" for broadcast events such as the nightly regression."
+    },
+    {
+      "name": "project",
+      "type": "string",
+      "doc": "Nx project name, or \"*\" for broadcast events."
+    },
+    { "name": "sha", "type": "string" },
+    {
+      "name": "env",
+      "type": { "type": "enum", "name": "Environment", "symbols": ["staging"] }
+    },
+    { "name": "published_at", "type": "string", "doc": "ISO-8601 timestamp." }
+  ]
+}

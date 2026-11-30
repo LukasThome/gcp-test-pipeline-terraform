@@ -1,0 +1,9 @@
+node_modules/
+.nx/
+graph.json
+coverage/
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+crash.log
