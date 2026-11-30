@@ -4,7 +4,7 @@ mock_provider "google" {
   override_resource {
     target = module.event_bus.google_pubsub_topic.events
     values = {
-      id   = "projects/acme-shared-staging/topics/staging-events"
+      id = "projects/acme-shared-staging/topics/staging-events"
     }
   }
 }

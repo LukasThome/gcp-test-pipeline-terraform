@@ -24,25 +24,25 @@ variable "schema_definition" {
   }
 }
 
-variable "publisher_members" {
-  description = "Principals allowed to publish (e.g. the staging deploy pipeline)."
-  type        = list(string)
+variable "publishers" {
+  description = "Principals allowed to publish, keyed by a static name (e.g. { deploy = \"serviceAccount:...\" })."
+  type        = map(string)
 
   validation {
-    condition     = length(var.publisher_members) > 0
+    condition     = length(var.publishers) > 0
     error_message = "At least one publisher is required, otherwise nothing ever reaches the teams."
   }
 
   validation {
-    condition     = alltrue([for m in var.publisher_members : can(regex("^serviceAccount:", m))])
+    condition     = alltrue([for m in values(var.publishers) : can(regex("^serviceAccount:", m))])
     error_message = "Only service accounts may publish; people and groups must go through the pipeline."
   }
 }
 
-variable "consumer_members" {
-  description = "Principals allowed to attach subscriptions (e.g. the Cloud Build service agent of the teams project)."
-  type        = list(string)
-  default     = []
+variable "consumers" {
+  description = "Principals allowed to attach subscriptions, keyed by a static name (e.g. the Cloud Build agent of the teams project)."
+  type        = map(string)
+  default     = {}
 }
 
 variable "message_retention" {

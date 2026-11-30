@@ -31,7 +31,7 @@ resource "google_pubsub_topic" "events" {
 
   lifecycle {
     precondition {
-      condition     = length(setintersection(toset(var.publisher_members), toset(var.consumer_members))) == 0
+      condition     = length(setintersection(toset(values(var.publishers)), toset(values(var.consumers)))) == 0
       error_message = "A principal cannot both publish and consume: keep producers (deploy pipeline) and consumers (team triggers) separate."
     }
   }
@@ -66,8 +66,10 @@ resource "google_pubsub_subscription" "audit" {
   }
 }
 
+# Keyed by static names (not by member) so callers can pass emails of service
+# accounts created in the same apply: for_each keys must be known at plan time.
 resource "google_pubsub_topic_iam_member" "publishers" {
-  for_each = toset(var.publisher_members)
+  for_each = var.publishers
 
   project = var.project_id
   topic   = google_pubsub_topic.events.name
@@ -78,7 +80,7 @@ resource "google_pubsub_topic_iam_member" "publishers" {
 # Consumers only need to attach subscriptions to the topic (Cloud Build does
 # this on their behalf); they never get publish rights.
 resource "google_pubsub_topic_iam_member" "consumers" {
-  for_each = toset(var.consumer_members)
+  for_each = var.consumers
 
   project = var.project_id
   topic   = google_pubsub_topic.events.name

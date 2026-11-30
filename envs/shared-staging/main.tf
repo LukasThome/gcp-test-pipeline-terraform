@@ -42,8 +42,8 @@ module "event_bus" {
   project_id        = var.project_id
   topic_name        = "staging-events"
   schema_definition = file("${path.root}/../../contracts/staging-event.avsc")
-  publisher_members = ["serviceAccount:${google_service_account.deploy.email}"]
-  consumer_members  = [local.teams_ci_cloudbuild_agent]
+  publishers        = { staging-deploy = "serviceAccount:${google_service_account.deploy.email}" }
+  consumers         = { teams-ci-cloudbuild = local.teams_ci_cloudbuild_agent }
   labels            = local.labels
 }
 

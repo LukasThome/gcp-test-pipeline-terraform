@@ -4,8 +4,8 @@ mock_provider "google" {}
 
 variables {
   project_id        = "acme-shared-staging"
-  publisher_members = ["serviceAccount:staging-deploy@acme-shared-staging.iam.gserviceaccount.com"]
-  consumer_members  = ["serviceAccount:service-222222222222@gcp-sa-cloudbuild.iam.gserviceaccount.com"]
+  publishers        = { deploy = "serviceAccount:staging-deploy@acme-shared-staging.iam.gserviceaccount.com" }
+  consumers         = { teams-ci = "serviceAccount:service-222222222222@gcp-sa-cloudbuild.iam.gserviceaccount.com" }
   schema_definition = <<-JSON
     {"type": "record", "name": "StagingEvent", "fields": [{"name": "team", "type": "string"}]}
   JSON
@@ -15,12 +15,12 @@ run "publishers_and_consumers_get_separate_roles" {
   command = apply
 
   assert {
-    condition     = google_pubsub_topic_iam_member.publishers["serviceAccount:staging-deploy@acme-shared-staging.iam.gserviceaccount.com"].role == "roles/pubsub.publisher"
+    condition     = google_pubsub_topic_iam_member.publishers["deploy"].role == "roles/pubsub.publisher"
     error_message = "The deploy pipeline must be able to publish."
   }
 
   assert {
-    condition     = google_pubsub_topic_iam_member.consumers["serviceAccount:service-222222222222@gcp-sa-cloudbuild.iam.gserviceaccount.com"].role == "roles/pubsub.subscriber"
+    condition     = google_pubsub_topic_iam_member.consumers["teams-ci"].role == "roles/pubsub.subscriber"
     error_message = "The teams CI project must only be able to subscribe."
   }
 
@@ -62,7 +62,7 @@ run "rejects_a_principal_that_publishes_and_consumes" {
   command = plan
 
   variables {
-    consumer_members = ["serviceAccount:staging-deploy@acme-shared-staging.iam.gserviceaccount.com"]
+    consumers = { oops = "serviceAccount:staging-deploy@acme-shared-staging.iam.gserviceaccount.com" }
   }
 
   expect_failures = [google_pubsub_topic.events]
@@ -72,10 +72,10 @@ run "rejects_humans_as_publishers" {
   command = plan
 
   variables {
-    publisher_members = ["user:someone@example.com"]
+    publishers = { someone = "user:someone@example.com" }
   }
 
-  expect_failures = [var.publisher_members]
+  expect_failures = [var.publishers]
 }
 
 run "rejects_dlq_attempts_out_of_range" {
